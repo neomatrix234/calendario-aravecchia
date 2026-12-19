@@ -1,29 +1,29 @@
-<!DOCTYPE html>
-<html lang="it">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Calendario Aravecchia</title>
-<style>
-html, body {
-  margin: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-iframe {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
-</style>
-</head>
-<body>
-<iframe
-  title="Calendario Aravecchia"
-  src="https://script.google.com/macros/s/AKfycbyGOGGANvkFTmaHeMAjK9xqyMariNmVXAsJ5uGVp-7PuVYIeoT6Dc8hzakSiZgjSI-Zlg/exec"
-  allow="clipboard-write; fullscreen">
-</iframe>
-</body>
-</html>
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#214d91"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Aravecchia"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Calendario Aravecchia</title><style>html,body{margin:0;height:100%;width:100%;overflow:hidden}iframe{display:block;width:100%;height:100%;border:0}</style></head><body><iframe title="Calendario Aravecchia" src="https://script.google.com/macros/s/AKfycbyGOGGANvkFTmaHeMAjK9xqyMariNmVXAsJ5uGVp-7PuVYIeoT6Dc8hzakSiZgjSI-Zlg/exec" allow="clipboard-write; fullscreen"></iframe><script>
+// L'identificativo resta nel contesto di prima parte di GitHub Pages.
+(()=>{
+  const frame=document.querySelector('iframe');
+  const key='aravecchia-calendar-browser-v213:'+location.pathname.replace(/index\.html$/,'').replace(/\/$/,'');
+  const valid=id=>typeof id==='string'&&/^[a-f0-9-]{36}$/.test(id);
+  let id='';try{id=localStorage.getItem(key)||'';}catch(e){}
+  function inFrame(w,target,depth=0){
+    if(w===target)return true;if(depth>8)return false;
+    try{for(let i=0;i<w.length;i++)if(inFrame(w.frames[i],target,depth+1))return true;}catch(e){}
+    return false;
+  }
+  const pending=new Map();
+  window.addEventListener('message',e=>{
+    if(!/^https:\/\/(script\.google\.com|(?:[a-z0-9-]+\.)*googleusercontent\.com)$/.test(e.origin)||!e.source||!inFrame(frame.contentWindow,e.source))return;
+    const d=e.data;if(!d||typeof d.nonce!=='string'||d.nonce.length>100)return;
+    const reply=(type)=>e.source.postMessage({type,nonce:d.nonce,id:valid(id)?id:null},e.origin);
+    if(d.type==='aravecchia:id-hello'){
+      if(valid(id)){reply('aravecchia:id-result');return;}
+      pending.set(d.nonce,e.source);setTimeout(()=>pending.delete(d.nonce),3000);reply('aravecchia:id-request');
+    }else if(d.type==='aravecchia:id-propose'&&pending.get(d.nonce)===e.source&&valid(d.id)){
+      pending.delete(d.nonce);
+      if(!valid(id)){id=d.id;try{localStorage.setItem(key,id);}catch(e){}}
+      reply('aravecchia:id-result');
+    }
+  });
+})();
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn);</script></body></html>
